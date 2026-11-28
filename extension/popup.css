@@ -1,0 +1,42 @@
+/* NoteComplete's own look: low 28px controls, 6px corners, light fills, the pale accent for
+   what is chosen. Light and dark follow the system, as the app does. */
+:root {
+  color-scheme: light dark;
+  --ink: #242830; --muted: #626b76; --accent: #245dc4; --accent-soft: #eaf0fc; --accent-hover: #dbe5f8;
+  --line: #dce0e5; --surface: #fff; --fill: #eef0f3; --danger: #b83228;
+  --control: 28px; --radius: 6px; --radius-box: 8px;
+  font: 13px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --ink: #e5e8ed; --muted: #a6aeb9; --accent: #91b4ff; --accent-soft: #303e57; --accent-hover: #3a4b69;
+    --line: #3b4048; --surface: #24272c; --fill: #30343b; --danger: #ffaaa3; }
+}
+* { box-sizing: border-box; }
+body { margin: 0; width: 340px; color: var(--ink); background: var(--surface); }
+body.window { width: auto; }
+header { display: flex; align-items: center; gap: 8px; padding: 10px 12px; border-bottom: 1px solid var(--line); }
+h1 { margin: 0; font-size: 14px; font-weight: 600; }
+main { padding: 10px 12px 12px; display: grid; gap: 10px; }
+.muted { color: var(--muted); }
+p { margin: 0; }
+#targets { display: grid; gap: 2px; max-height: 220px; overflow: auto; }
+.group { margin: 6px 0 2px; font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+.target { display: flex; align-items: center; gap: 8px; min-height: var(--control); padding: 3px 8px; border-radius: var(--radius); cursor: pointer; }
+.target:hover { background: var(--fill); }
+.target:has(input:checked) { background: var(--accent-soft); }
+.target input { margin: 0; accent-color: var(--accent); }
+.target .name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.target .tag { font-size: 11px; color: var(--muted); }
+.drop { display: grid; gap: 4px; padding: 12px; border: 1px dashed var(--line); border-radius: var(--radius-box); background: var(--fill); cursor: pointer; text-align: center; }
+.drop:hover, .drop.over { border-color: var(--accent); background: var(--accent-soft); }
+.drop .muted { font-size: 11.5px; }
+#chosen { margin: 0; padding: 0; list-style: none; display: grid; gap: 2px; font-size: 12px; }
+#chosen li { display: flex; justify-content: space-between; gap: 8px; padding: 2px 8px; border-radius: var(--radius); background: var(--fill); }
+.actions { display: flex; justify-content: flex-end; gap: 8px; }
+button { height: var(--control); padding: 0 12px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--fill); color: var(--ink); font: inherit; cursor: pointer; }
+button:hover:not(:disabled) { background: var(--accent-hover); }
+button.primary { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); font-weight: 600; }
+button:disabled { opacity: .5; cursor: default; }
+button:focus-visible, .drop:focus-visible, .target:focus-within { outline: 2px solid var(--accent); outline-offset: 1px; }
+#result:empty { display: none; }
+#result.error { color: var(--danger); }

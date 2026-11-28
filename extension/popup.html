@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Send to NoteComplete</title>
+<link rel="stylesheet" href="popup.css">
+</head>
+<body>
+<header>
+  <img src="icons/icon-32.png" alt="" width="20" height="20">
+  <h1>Send to NoteComplete</h1>
+</header>
+<main>
+  <p id="state" class="muted" role="status">Looking for NoteComplete…</p>
+  <section id="targets" aria-label="Notebook" role="radiogroup" hidden></section>
+  <label id="drop" class="drop" tabindex="0">
+    <input id="files" type="file" multiple hidden>
+    <span><strong>Choose files</strong> or drop them here</span>
+    <span class="muted">Pictures (GIF, PNG, JPEG, WebP, HEIC…) go on the page, PDFs become pages, text and Office files go into the notes.</span>
+  </label>
+  <ul id="chosen" hidden></ul>
+  <div class="actions">
+    <button id="page" type="button">Send this page</button>
+    <button id="send" type="button" class="primary" disabled>Send</button>
+  </div>
+  <p id="result" role="status" aria-live="polite"></p>
+</main>
+<script type="module" src="popup.js"></script>
+</body>
+</html>

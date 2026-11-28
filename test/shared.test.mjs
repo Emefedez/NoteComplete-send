@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { base64Of, fileNameFor, markdownFile } from '../extension/shared.js';
+import { base64Of, fileNameFor, markdownFile } from '../shared.js';
 
 test('file names come from the header, then the address, with a fitting extension', () => {
   assert.equal(fileNameFor('https://x.org/a/cat.gif?s=1', 'image/gif'), 'cat.gif');
@@ -24,7 +24,7 @@ test('text becomes a Markdown file', () => {
 test('the manifest keeps the id NoteComplete allows', async () => {
   const { readFile } = await import('node:fs/promises');
   const { createHash } = await import('node:crypto');
-  const m = JSON.parse(await readFile(new URL('../extension/manifest.json', import.meta.url), 'utf8'));
+  const m = JSON.parse(await readFile(new URL('../manifest.json', import.meta.url), 'utf8'));
   const id = [...createHash('sha256').update(Buffer.from(m.key, 'base64')).digest('hex').slice(0, 32)].map((h) => String.fromCharCode(97 + parseInt(h, 16))).join('');
   assert.equal(id, 'pigfplmpjmlimhhljlkjaoceecfpddei');
   for (const p of ['contextMenus', 'nativeMessaging']) assert.ok(m.permissions.includes(p));

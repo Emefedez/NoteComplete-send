@@ -7,7 +7,8 @@ to a [NoteComplete](https://github.com/Emefedez/NoteComplete) notebook.
   - **To “…”**: the notebook open in NoteComplete's front window (the default);
   - the other open notebooks, and **Recent** notebooks (opened for you);
   - **Choose in NoteComplete…**: NoteComplete comes to the front and asks.
-- **Extension button**: pick the notebook, then choose or drop files, or **Send this page**.
+- **Extension button**: opens a small send window (it stays open, so you can drag files into it from
+  the file manager): pick the notebook, then choose or drop files, or **Send this page**.
 
 What happens to each file in the notebook:
 
@@ -32,6 +33,9 @@ messaging host) with every Chromium-family browser it finds. Then, in the browse
 2. **Load unpacked** → the folder the wizard opened (`browser-extension` in NoteComplete's
    settings folder).
 
+A downloaded copy of this repository (Code → Download ZIP, unzipped) loads the same way: its
+top folder is the extension. The helper still has to come from NoteComplete's wizard.
+
 After an update (wizard → **Update**), press the reload arrow on the extension's card.
 
 ## How it works
@@ -54,10 +58,10 @@ NODE_PATH=$(npm root -g) CHROMIUM=$(which chromium) node test/e2e.mjs
 ```
 
 `test/e2e.mjs` loads the extension in headless Chromium against NoteComplete's real hub and host
-(from a checkout at `$NOTECOMPLETE`, default `~/Documents/noteful-re`) and checks the popup's
+(from a checkout at `$NOTECOMPLETE`, default `~/Documents/noteful-re`) and checks the send window's
 list and two sends.
 
 ## Releases
 
-Tag `vX.Y.Z` with `extension/manifest.json` at that version; the wizard installs the latest
-release's `extension/` folder.
+Tag `vX.Y.Z` with `manifest.json` at that version; the wizard installs the latest release
+(everything but `test/`).

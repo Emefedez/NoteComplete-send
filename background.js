@@ -126,7 +126,7 @@ chrome.contextMenus.onClicked.addListener(async (info, tab) => {
   }
 });
 
-// The popup asks through messages (one connection to the helper, here).
+// The send window asks through messages (one connection to the helper, here).
 chrome.runtime.onMessage.addListener((message, _sender, reply) => {
   (async () => {
     if (message?.op === 'targets') {
@@ -137,13 +137,31 @@ chrome.runtime.onMessage.addListener((message, _sender, reply) => {
     }
     if (message?.op === 'send') return send(message.target, message.files);
     if (message?.op === 'sendPage') {
-      const [tab] = await chrome.tabs.query({ active: true, lastFocusedWindow: true });
+      const tab = message.tab != null ? await chrome.tabs.get(message.tab).catch(() => null) : (await chrome.tabs.query({ active: true, lastFocusedWindow: true }))[0];
+      if (!tab?.url) return { ok: false, error: 'That tab is closed.' };
       return send(message.target, await filesFor({ pageUrl: tab?.url }, tab));
     }
     return { ok: false, error: 'Unknown request' };
   })().then(reply, (e) => reply({ ok: false, error: e.message }));
   return true;
 });
+
+// The extension button opens the send window (send.html): a small window, not a popup, so it
+// stays open while files are dragged in from the file manager. One at a time: a second click
+// brings it back, now about the tab in front.
+let sendWindow = null;
+chrome.action.onClicked.addListener(async (tab) => {
+  const url = chrome.runtime.getURL(`send.html?tab=${tab?.id ?? ''}`);
+  if (sendWindow != null) {
+    try {
+      const [view] = await chrome.tabs.query({ windowId: sendWindow });
+      if (view) { await chrome.tabs.update(view.id, { url }); await chrome.windows.update(sendWindow, { focused: true }); return; }
+    } catch { /* closed */ }
+  }
+  const win = await chrome.windows.create({ url, type: 'popup', width: 400, height: 600, focused: true });
+  sendWindow = win.id;
+});
+chrome.windows.onRemoved.addListener((id) => { if (id === sendWindow) sendWindow = null; });
 
 chrome.runtime.onInstalled.addListener(() => { buildMenu(); connect(); });
 chrome.runtime.onStartup.addListener(() => { buildMenu(); connect(); });

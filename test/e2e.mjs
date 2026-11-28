@@ -1,6 +1,6 @@
 // The extension in Chromium against a stand-in for NoteComplete: NoteComplete's own hub
 // (send-hub.js) and native messaging host (send-host.cjs) from a NoteComplete checkout, a host
-// manifest in the test profile, and the popup driving a send of a GIF page and of a file.
+// manifest in the test profile, and the send window driving a send of a GIF page and of a file.
 //   NOTECOMPLETE=~/Documents/noteful-re CHROMIUM=$(which chromium) node test/e2e.mjs
 import assert from 'node:assert/strict';
 import http from 'node:http';
@@ -38,7 +38,7 @@ const server = http.createServer((req, res) => {
 await new Promise((r) => server.once('listening', r));
 const origin = `http://127.0.0.1:${server.address().port}`;
 
-const ext = path.resolve('extension');
+const ext = path.resolve('.');
 const context = await chromium.launchPersistentContext(profile, {
   executablePath: process.env.CHROMIUM || undefined,
   headless: true,
@@ -52,11 +52,12 @@ try {
   const page = await context.newPage();
   await page.goto(`${origin}/cat.gif`);
   const popup = await context.newPage();
-  await popup.goto(`chrome-extension://${ID}/popup.html`);
+  await popup.goto(`chrome-extension://${ID}/send.html`);
   await popup.waitForSelector('#targets:not([hidden]) .target');
   const rows = await popup.$$eval('.target', (els) => els.map((e) => [e.querySelector('.name').textContent, e.querySelector('input').checked]));
   assert.deepEqual(rows, [['Memoria 1', true], ['Tema 2', false], ['Old', false], ['Choose in NoteComplete…', false]]);
-  console.log('· the popup lists open notebooks (front one chosen), Recent and Choose…');
+  console.log('· the send window lists open notebooks (front one chosen), Recent and Choose…');
+  if (process.env.SHOT) { await popup.setViewportSize({ width: 400, height: 560 }); await popup.emulateMedia({ colorScheme: 'dark' }); await popup.screenshot({ path: process.env.SHOT }); }
   // "Send this page" with the GIF tab in front, to the second notebook.
   await page.bringToFront();
   const viaPage = await popup.evaluate(() => chrome.runtime.sendMessage({ op: 'sendPage', target: 'tab:8' }));

@@ -12,8 +12,8 @@
     --line: #3b4048; --surface: #24272c; --fill: #30343b; --danger: #ffaaa3; }
 }
 * { box-sizing: border-box; }
-body { margin: 0; width: 340px; color: var(--ink); background: var(--surface); }
-body.window { width: auto; }
+body { margin: 0; min-width: 300px; color: var(--ink); background: var(--surface); font: 13px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif; }
+label, button, input, span, strong { font-size: inherit; }
 header { display: flex; align-items: center; gap: 8px; padding: 10px 12px; border-bottom: 1px solid var(--line); }
 h1 { margin: 0; font-size: 14px; font-weight: 600; }
 main { padding: 10px 12px 12px; display: grid; gap: 10px; }
@@ -21,15 +21,17 @@ main { padding: 10px 12px 12px; display: grid; gap: 10px; }
 p { margin: 0; }
 #targets { display: grid; gap: 2px; max-height: 220px; overflow: auto; }
 .group { margin: 6px 0 2px; font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
-.target { display: flex; align-items: center; gap: 8px; min-height: var(--control); padding: 3px 8px; border-radius: var(--radius); cursor: pointer; }
+.target { font-size: 13px; display: flex; align-items: center; gap: 8px; min-height: var(--control); padding: 3px 8px; border-radius: var(--radius); cursor: pointer; }
 .target:hover { background: var(--fill); }
 .target:has(input:checked) { background: var(--accent-soft); }
 .target input { margin: 0; accent-color: var(--accent); }
 .target .name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .target .tag { font-size: 11px; color: var(--muted); }
-.drop { display: grid; gap: 4px; padding: 12px; border: 1px dashed var(--line); border-radius: var(--radius-box); background: var(--fill); cursor: pointer; text-align: center; }
+.drop { display: grid; min-height: 110px; align-content: center; gap: 4px; padding: 12px; border: 1px dashed var(--line); border-radius: var(--radius-box); background: var(--fill); cursor: pointer; text-align: center; }
 .drop:hover, .drop.over { border-color: var(--accent); background: var(--accent-soft); }
-.drop .muted { font-size: 11.5px; }
+.drop .muted { font-size: 12px; }
+.drop > span:first-of-type { font-size: 13px; }
+.target.pick { margin-top: 6px; border-top: 1px solid var(--line); border-radius: 0 0 var(--radius) var(--radius); padding-top: 6px; }
 #chosen { margin: 0; padding: 0; list-style: none; display: grid; gap: 2px; font-size: 12px; }
 #chosen li { display: flex; justify-content: space-between; gap: 8px; padding: 2px 8px; border-radius: var(--radius); background: var(--fill); }
 .actions { display: flex; justify-content: flex-end; gap: 8px; }

@@ -1,11 +1,11 @@
-// The extension button: choose the notebook (the one open in NoteComplete's front window is
-// chosen first), then files from the computer or the current page. Opening the system file
-// dialog closes a popup on some systems, so "Choose files" opens this page in a small window.
+// The send window (the extension button opens it; it stays open, so files can be dragged in from
+// the file manager): choose the notebook (the one open in NoteComplete's front window is chosen
+// first), then files from the computer, or the tab the button was pressed on.
 import { MAX_BYTES, base64Of } from './shared.js';
 
 const $ = (id) => document.getElementById(id);
-const inWindow = new URLSearchParams(location.search).has('window');
-if (inWindow) document.body.classList.add('window');
+const params = new URLSearchParams(location.search);
+const pageTab = params.get('tab') ? Number(params.get('tab')) : null;
 let chosen = [];
 
 function row(target, tag, checked) {
@@ -29,7 +29,9 @@ async function loadTargets() {
     box.append(Object.assign(document.createElement('div'), { className: 'group', textContent: 'Recent' }));
     for (const r of t.recent) box.append(row(r, '', !first && r === t.recent[0]));
   }
-  box.append(row({ id: 'pick', title: t.open.length ? 'Choose in NoteComplete…' : 'Open NoteComplete and choose…' }, '', !first && !t.recent.length));
+  const pick = row({ id: 'pick', title: t.open.length ? 'Choose in NoteComplete…' : 'Open NoteComplete and choose…' }, '', !first && !t.recent.length);
+  pick.classList.add('pick');
+  box.append(pick);
   box.hidden = false;
   $('state').textContent = t.error && !t.connected ? t.error
     : t.running === false ? 'NoteComplete is closed: it opens when you send.'
@@ -57,12 +59,6 @@ function result(text, error = false) {
   $('result').className = error ? 'error' : '';
 }
 
-$('drop').addEventListener('click', (e) => {
-  if (inWindow) return; // the label opens the file input itself
-  e.preventDefault();
-  chrome.windows.create({ url: 'popup.html?window=1', type: 'popup', width: 380, height: 560 });
-  window.close();
-});
 $('files').onchange = () => { take([...$('files').files]); $('files').value = ''; };
 const drop = $('drop');
 drop.addEventListener('dragover', (e) => { e.preventDefault(); drop.classList.add('over'); });
@@ -82,9 +78,23 @@ $('send').onclick = async () => {
 $('page').onclick = async () => {
   $('page').disabled = true;
   result('Sending the page…');
-  const r = await chrome.runtime.sendMessage({ op: 'sendPage', target: target() });
+  const r = await chrome.runtime.sendMessage({ op: 'sendPage', target: target(), tab: pageTab });
   result(r.ok ? r.text : r.error, !r.ok);
   $('page').disabled = false;
 };
-if (inWindow) $('page').hidden = true; // the window has no page of its own
+// The page the button was pressed on, named on its button.
+if (pageTab != null) chrome.tabs.get(pageTab).then((t) => { $('page').title = t.title || t.url; }).catch(() => { $('page').hidden = true; });
+else $('page').hidden = true;
+// NoteComplete's list changes (a notebook opened or closed): the choice is kept when it still exists.
+chrome.storage.session.onChanged.addListener((changes) => {
+  if (!changes.targets) return;
+  const keep = document.querySelector('input[name="target"]:checked')?.value;
+  loadTargets().then(() => {
+    const again = keep && document.querySelector(`input[name="target"][value="${CSS.escape(keep)}"]`);
+    if (again) again.checked = true;
+  }).catch(() => {});
+});
+// Files dropped anywhere in the window count, not only on the drop area.
+document.addEventListener('dragover', (e) => e.preventDefault());
+document.addEventListener('drop', (e) => { if (e.target.closest?.('#drop')) return; e.preventDefault(); take([...e.dataTransfer.files]); });
 loadTargets().catch((e) => { $('state').textContent = e.message; });
